@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0f0f0f"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Rehab"/>
+<title>Tendon Rehab</title>
+
+<link rel="manifest" href="manifest.json"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+    --text: #f0ede8;
+    --muted: rgba(255,255,255,0.38);
+    --accent: #38bd84;
+    --accent-dim: rgba(56,189,132,0.15);
+    --warn: #eab308;
+    --danger: #ef4444;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+  }
+
+  /* HEADER */
+  .header {
+    padding: 48px 20px 20px;
+    background: linear-gradient(180deg, #141414 0%, var(--bg) 100%);
+    flex-shrink: 0;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+
+  .header-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    line-height: 1.15;
+  }
+
+  .streak-box { text-align: right; }
+  .streak-num {
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .streak-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  /* VIEW TOGGLE */
+  .toggle-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 0;
+  }
+
+  .toggle-btn {
+    flex: 1;
+    padding: 10px 0;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.active {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .toggle-btn.inactive {
+    background: rgba(255,255,255,0.07);
+    color: var(--muted);
+  }
+
+  /* SCROLL CONTENT */
+  .scroll-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* PAIN TRACKER */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .card-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .pain-dots {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .pain-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .pain-dot.active {
+    border-color: #fff;
+    transform: scale(1.25);
+  }
+
+  .pain-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+
+  /* PROGRESS */
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+
+  .progress-row span:last-child { color: var(--accent); font-weight: 600; }
+  .progress-row span:first-child { color: var(--muted); }
+
+  .progress-bar-bg {
+    height: 5px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+
+  /* SECTION TABS */
+  .section-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .section-tab {
+    flex: 1;
+    padding: 8px 4px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    transition: all 0.15s;
+    border-bottom: 2px solid transparent;
+  }
+
+  .section-tab.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .section-tab.inactive {
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+  }
+
+  /* EXERCISE CARD */
+  .exercise-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .ex-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    -webkit-appearance: none;
+    appearance: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .ex-card.done {
+    background: rgba(56,189,132,0.1);
+    border-color: rgba(56,189,132,0.35);
+  }
+
+  .ex-check {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 13px;
+    font-weight: 700;
+    color: #000;
+  }
+
+  .ex-card.done .ex-check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .ex-name {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+
+  .ex-card.done .ex-name { color: var(--accent); }
+
+  .ex-detail {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+
+  /* NOTICE BANNERS */
+  .notice {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .notice.yellow {
+    background: rgba(234,179,8,0.08);
+    border: 1px solid rgba(234,179,8,0.2);
+    color: rgba(234,179,8,0.85);
+  }
+
+  .notice.green {
+    background: rgba(56,189,132,0.08);
+    border: 1px solid rgba(56,189,132,0.2);
+    color: rgba(56,189,132,0.85);
+  }
+
+  /* HISTORY */
+  .history-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .history-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+
+  .history-day {
+    width: 46px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .history-day.today { color: var(--accent); }
+
+  .history-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .history-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s;
+  }
+
+  .history-count {
+    font-size: 12px;
+    color: var(--muted);
+    width: 32px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .pain-pip {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .history-note {
+    margin-top: 24px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .history-note-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  /* INSTALL BANNER */
+  .install-banner {
+    margin: 0 20px 16px;
+    padding: 12px 16px;
+    background: rgba(56,189,132,0.1);
+    border: 1px solid rgba(56,189,132,0.3);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .install-banner-text { flex: 1; font-size: 13px; line-height: 1.4; }
+  .install-banner-text strong { color: var(--accent); display: block; margin-bottom: 2px; }
+  .install-banner-text span { color: var(--muted); font-size: 12px; }
+
+  .install-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    flex-shrink: 0;
+  }
+
+  .dismiss-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="header-label">Tendon Rehab</div>
+        <div class="header-title">Knee &amp; Achilles<br>Tracker</div>
+      </div>
+      <div class="streak-box">
+        <div class="streak-num" id="streak-num">0</div>
+        <div class="streak-label">Day Streak</div>
+      </div>
+    </div>
+    <div class="toggle-row">
+      <button class="toggle-btn active" onclick="setView('today')" id="btn-today">Today</button>
+      <button class="toggle-btn inactive" onclick="setView('history')" id="btn-history">History</button>
+    </div>
+  </div>
+
+  <div id="install-banner" class="install-banner" style="display:none">
+    <div class="install-banner-text">
+      <strong>📲 Add to Home Screen</strong>
+      <span>Install as an app for quick access</span>
+    </div>
+    <button class="install-btn" onclick="triggerInstall()">Install</button>
+    <button class="dismiss-btn" onclick="dismissInstall()">×</button>
+  </div>
+
+  <div class="scroll-content" id="view-today">
+    <!-- Pain -->
+    <div class="card">
+      <div class="card-label">Pain Level Today</div>
+      <div class="pain-dots" id="pain-dots">
+        <button class="pain-dot" data-level="1" style="background:rgba(34,197,94,0.3)" onclick="setPain(1)"></button>
+        <button class="pain-dot" data-level="2" style="background:rgba(132,204,22,0.3)" onclick="setPain(2)"></button>
+        <button class="pain-dot" data-level="3" style="background:rgba(234,179,8,0.3)" onclick="setPain(3)"></button>
+        <button class="pain-dot" data-level="4" style="background:rgba(249,115,22,0.3)" onclick="setPain(4)"></button>
+        <button class="pain-dot" data-level="5" style="background:rgba(239,68,68,0.3)" onclick="setPain(5)"></button>
+        <span class="pain-hint" id="pain-hint">tap to rate</span>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-row">
+      <span>Today's progress</span>
+      <span id="progress-label">0/5 done</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <!-- Section tabs -->
+    <div class="section-tabs">
+      <button class="section-tab active" id="tab-daily" onclick="setSection('daily')">Daily</button>
+      <button class="section-tab inactive" id="tab-strength" onclick="setSection('strength')">Strength</button>
+      <button class="section-tab inactive" id="tab-pregame" onclick="setSection('pregame')">Pre-Game</button>
+    </div>
+
+    <div class="exercise-list" id="exercise-list"></div>
+    <div id="section-notice"></div>
+  </div>
+
+  <div class="scroll-content" id="view-history" style="display:none">
+    <div class="history-list" id="history-list"></div>
+    <div class="history-note">
+      <div class="history-note-label">Keep in mind</div>
+      If pain stays ≥4/5 after 2 weeks of consistent work, reduce volleyball load and see a physio. Track the trend — not just individual days.
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const EXERCISES = {
+  daily: [
+    { id:'wall_sit', emoji:'🧱', name:'Isometric Wall Sit', detail:'60° bend · 45 sec × 4 reps · 2 min rest between' },
+    { id:'glute_bridge', emoji:'🌉', name:'Glute Bridge', detail:'3 × 15 reps · 2 sec hold at top' },
+  ],
+  strength: [
+    { id:'eccentric_squat', emoji:'🦵', name:'Slow Eccentric Squat', detail:'Lower 4 sec on one leg · stand on two · 3 × 15' },
+  ],
+  pregame: [
+    { id:'pre_wall_sit', emoji:'🏐', name:'Pre-Game Wall Sit', detail:'4 × 45 sec · pain relief window ≈ 45 min' },
+    { id:'pre_glute', emoji:'⚡', name:'Pre-Game Glute Bridge', detail:'2 × 15 reps' },
+  ],
+};
+
+const TOTAL = Object.values(EXERCISES).flat().length;
+
+const PAIN_COLORS = ['#22c55e','#84cc16','#eab308','#f97316','#ef4444'];
+const PAIN_BG = ['rgba(34,197,94,0.35)','rgba(132,204,22,0.35)','rgba(234,179,8,0.35)','rgba(249,115,22,0.35)','rgba(239,68,68,0.35)'];
+
+let currentView = 'today';
+let currentSection = 'daily';
+let deferredPrompt = null;
+
+function todayKey() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function dayKey(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() - offset);
+  return d.toISOString().split('T')[0];
+}
+
+function loadData() {
+  try { return JSON.parse(localStorage.getItem('tendon_v2') || '{}'); }
+  catch { return {}; }
+}
+
+function saveData(d) {
+  localStorage.setItem('tendon_v2', JSON.stringify(d));
+}
+
+function getToday() {
+  const data = loadData();
+  return data[todayKey()] || {};
+}
+
+function setToday(day) {
+  const data = loadData();
+  data[todayKey()] = day;
+  saveData(data);
+}
+
+// ── STREAK ────────────────────────────────────────────────────────────
+function calcStreak() {
+  const data = loadData();
+  let streak = 0, i = 0;
+  while (true) {
+    const k = dayKey(i);
+    const d = data[k];
+    if (d) {
+      const done = ['daily','strength','pregame'].flatMap(s => d[s] || []).length;
+      if (done > 0) { streak++; i++; } else break;
+    } else break;
+  }
+  return streak;
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────
+function render() {
+  const today = getToday();
+
+  // Streak
+  document.getElementById('streak-num').textContent = calcStreak();
+
+  // Progress
+  const done = ['daily','strength','pregame'].flatMap(s => today[s] || []).length;
+  document.getElementById('progress-label').textContent = `${done}/${TOTAL} done`;
+  document.getElementById('progress-fill').style.width = `${(done / TOTAL) * 100}%`;
+
+  // Pain dots
+  const painLevel = today.pain || 0;
+  document.querySelectorAll('.pain-dot').forEach(btn => {
+    const l = parseInt(btn.dataset.level);
+    const active = l === painLevel;
+    btn.style.background = active ? PAIN_COLORS[l-1] : PAIN_BG[l-1];
+    btn.style.borderColor = active ? '#fff' : 'transparent';
+    btn.style.transform = active ? 'scale(1.25)' : 'scale(1)';
+    btn.style.boxShadow = active ? `0 0 12px ${PAIN_COLORS[l-1]}66` : 'none';
+  });
+  document.getElementById('pain-hint').textContent = painLevel ? `${painLevel}/5` : 'tap to rate';
+
+  // Exercises
+  const exList = document.getElementById('exercise-list');
+  const exercises = EXERCISES[currentSection];
+  const sectionDone = today[currentSection] || [];
+  exList.innerHTML = exercises.map(ex => {
+    const isDone = sectionDone.includes(ex.id);
+    return `<button class="ex-card ${isDone ? 'done' : ''}" onclick="toggleEx('${ex.id}')">
+      <div class="ex-check">${isDone ? '✓' : ''}</div>
+      <div>
+        <div class="ex-name">${ex.emoji} ${ex.name}</div>
+        <div class="ex-detail">${ex.detail}</div>
+      </div>
+    </button>`;
+  }).join('');
+
+  // Section notice
+  const notice = document.getElementById('section-notice');
+  if (currentSection === 'strength') {
+    notice.innerHTML = `<div class="notice yellow">⚡ Do strength work on non-consecutive days — rest days matter for tendon adaptation.</div>`;
+  } else if (currentSection === 'pregame') {
+    notice.innerHTML = `<div class="notice green">🕐 Wall sit gives ~45 min pain relief window — time it right before you play.</div>`;
+  } else {
+    notice.innerHTML = '';
+  }
+
+  // Section tab active states
+  ['daily','strength','pregame'].forEach(s => {
+    const tab = document.getElementById(`tab-${s}`);
+    const allDone = EXERCISES[s].every(e => (today[s] || []).includes(e.id));
+    tab.className = `section-tab ${s === currentSection ? 'active' : 'inactive'}`;
+    tab.textContent = { daily:'Daily', strength:'Strength', pregame:'Pre-Game' }[s] + (allDone ? ' ✓' : '');
+  });
+}
+
+function renderHistory() {
+  const data = loadData();
+  const list = document.getElementById('history-list');
+  const rows = [];
+  for (let i = 6; i >= 0; i--) {
+    const k = dayKey(i);
+    const d = data[k] || {};
+    const done = ['daily','strength','pregame'].flatMap(s => d[s] || []).length;
+    const pct = (done / TOTAL) * 100;
+    const label = i === 0 ? 'Today' : new Date(k + 'T12:00:00').toLocaleDateString('en', { weekday: 'short' });
+    const isToday = i === 0;
+    const barColor = pct === 100 ? '#38bd84' : pct > 0 ? '#eab308' : 'transparent';
+    const pain = d.pain;
+    const painPip = pain ? `<div class="pain-pip" style="background:${PAIN_COLORS[pain-1]}88;border:1px solid ${PAIN_COLORS[pain-1]}">${pain}</div>` : '<div style="width:18px"></div>';
+    rows.push(`<div class="history-row">
+      <div class="history-day ${isToday ? 'today' : ''}">${label}</div>
+      <div class="history-bar-bg"><div class="history-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+      <div class="history-count">${done}/${TOTAL}</div>
+      ${painPip}
+    </div>`);
+  }
+  list.innerHTML = rows.join('');
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────────────
+function setView(v) {
+  currentView = v;
+  document.getElementById('view-today').style.display = v === 'today' ? 'block' : 'none';
+  document.getElementById('view-history').style.display = v === 'history' ? 'block' : 'none';
+  document.getElementById('btn-today').className = `toggle-btn ${v === 'today' ? 'active' : 'inactive'}`;
+  document.getElementById('btn-history').className = `toggle-btn ${v === 'history' ? 'active' : 'inactive'}`;
+  if (v === 'history') renderHistory();
+}
+
+function setSection(s) {
+  currentSection = s;
+  render();
+}
+
+function toggleEx(id) {
+  const today = getToday();
+  if (!today[currentSection]) today[currentSection] = [];
+  const idx = today[currentSection].indexOf(id);
+  if (idx > -1) today[currentSection].splice(idx, 1);
+  else today[currentSection].push(id);
+  setToday(today);
+  render();
+}
+
+function setPain(level) {
+  const today = getToday();
+  today.pain = today.pain === level ? null : level;
+  setToday(today);
+  render();
+}
+
+// ── PWA INSTALL ───────────────────────────────────────────────────────
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const dismissed = localStorage.getItem('install_dismissed');
+  if (!dismissed) {
+    document.getElementById('install-banner').style.display = 'flex';
+  }
+});
+
+function triggerInstall() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('install-banner').style.display = 'none';
+    });
+  }
+}
+
+function dismissInstall() {
+  localStorage.setItem('install_dismissed', '1');
+  document.getElementById('install-banner').style.display = 'none';
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').style.display = 'none';
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
